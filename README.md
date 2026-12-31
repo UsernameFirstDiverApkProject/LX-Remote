@@ -3,9 +3,9 @@
 LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.1（versionCode 4），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
 
 ## 1.2 版新增（1.2.1）
-- **实测滑迹手势预设**：内置与 LX 终端 4.1.1 相同的 `GestureEngine`（4 组真实触摸档案：短视频上滑 183ms、后台划掉应用卡片 149ms、桌面翻页 149ms、通讯录慢滑 599ms，含 49/49/49/82ms 起步驻留与实测轨迹曲线）。
+- **实测滑迹手势预设**：内置与 LX 终端 4.1.1 相同的 `GestureEngine`（4 组真实触摸档案：短视频上滑 183ms、后台划掉应用卡片 149ms、桌面翻页 149ms、通讯录慢滑 599ms，含 49/49/49/82ms 起步驻留与实测轨迹曲线）；仅供协议与 AI / 自动化按需调用，不新增任何界面按钮。
 - **远程预设手势 `CMD|GEST|<preset>`**：支持 `short_video_up` / `short_video_down` / `recents`（或 `kill_app`，划掉后台卡片）/ `desktop_left` / `desktop_right` / `scroll_up` / `scroll_down`；仅接受内置预设名，不接受任意脚本或坐标。
-- **触摸执行优化**：`CMD|TOUCH` 轻扫时长按位移阈值自动校准为实测 149/183ms；Root 模式用 `input swipe` 起终点 + 实测时长；无 Root 模式在 Android 8+ 以「按压驻留 + 连续滑动」两段无障碍笔画还原起步驻留，低版本自动回退单段手势。
+- **触摸执行优化**：`CMD|TOUCH` 轻扫时长按位移阈值自动校准为实测 149/183ms；支持可选第 4 段 `holdMs`（`时长:点数:点列[:holdMs]`，兼容旧 3 段格式）；Root 模式用 `input swipe` 起终点 + 实测时长；无 Root 模式在 Android 8+ 以「按压驻留 + 连续滑动」两段无障碍笔画还原起步驻留，低版本自动回退单段手势。
 - 完整保留 1.1.x 的桌面图标、首开引导、被控开关、Root 强保活、一次性配对码、连接确认、黑名单与失败限流。
 
 ## 1.1 版功能
@@ -40,17 +40,17 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 - 缓存本机地址查询结果，减少重复枚举网卡；状态栏 / 导航栏配色与页面背景统一；缺失项提示文本去除多余空格。
 
 ## 使用步骤
-1. 安装 `LX-Remote-1.1.1.apk`，打开桌面的「LX远程」。
+1. 安装 `LX-Remote-1.2.1.apk`，打开桌面的「LX远程」。
 2. 按主界面引导完成配置（有 root 会自动识别并显示 Root 模式已就绪；无 root 依次开启无障碍、通知权限、加入电池优化白名单），直到显示「状态完整 ✓」。
 3. 点击「开启被控」，屏幕会显示本机地址与 6 位一次性配对码；此时可切后台或锁屏，前台服务会保持被控在线。
-4. 在另一台设备的 LX 终端 4.1.1+ 打开（3.6.2+ 的连接与基础控制同样可用，手势预设按钮需 4.1.1+） 远程 → 扫描局域网 → 选择「LX远程」设备 → 输入屏幕上的配对码；本机弹窗点击「允许」后即可开始远程查看与操控。
+4. 在另一台设备的 LX 终端（3.6.2+ 即可连接与基础控制；AI / 协议手势预设需 4.1.1+）打开 远程 → 扫描局域网 → 选择「LX远程」设备 → 输入屏幕上的配对码；本机弹窗点击「允许」后即可开始远程查看与操控。
 
 ## 网络协议（与 LX 终端 3.6.2+ 远程面板配套）
 - UDP 8555 发现：收到 `DISCOVER|v1` → 应答 `DEVICE|名称|型号|端口|状态|LXREMOTE`（不含配对码）
 - TCP 8554 握手：服务端发 `CHAL|2|<nonce>` → 控制端发 `HELLO2|名称|型号|版本|客户端nonce|HMAC` → 校验通过后服务端发 `WAIT|CONFIRM` 并等待本机用户确认 → 允许后发 `OK|1|...`；失败返回 `ERR|AUTH/BUSY/DENIED/BLOCKED/PROTO`
 - 认证失败限流：同一 IP 每分钟 5 次失败后锁定 10 分钟；用户拒绝的连接 IP 会加入黑名单
 - 会话数据：`A1/A2|<序号>|<HMAC>|<消息>` 封装，画面帧 `FR|w|h|rot|len|ts` + JPEG 字节并带 HMAC 校验
-- 指令：`CMD|SH|<base64>` → `SHOUT|<退出码>|<base64 输出>`；`CMD|SNAP|`、`CMD|TOUCH|<时长>:<点数>:<点列>`、`CMD|GEST|<preset>`（实测滑迹预设）、`CMD|NAV|BACK/HOME/RECENTS`、`CMD|INFO|`、`CMD|STOP|`、`PING` → `PONG`
+- 指令：`CMD|SH|<base64>` → `SHOUT|<退出码>|<base64 输出>`；`CMD|SNAP|`、`CMD|TOUCH|<时长>:<点数>:<点列>[:holdMs]`、`CMD|GEST|<preset>`（实测滑迹预设）、`CMD|NAV|BACK/HOME/RECENTS`、`CMD|INFO|`、`CMD|STOP|`、`PING` → `PONG`
 
 ## 工程结构
 - `SetupActivity.java`：主界面（LAUNCHER），首开引导、状态检测、被控开关、一次性配对码展示
