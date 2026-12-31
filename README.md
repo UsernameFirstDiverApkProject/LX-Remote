@@ -40,7 +40,7 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
 apksigner sign --ks <你的签名>.jks --ks-key-alias lx --out LX-Remote-1.0.0.apk app-aligned.apk
 ```
-官方发布包与本仓库同签名证书（SHA-256 `a030fb7f3435e663198325a40882916f39dabca74fca366d972f961c9929e77f`）可与后续版本覆盖升级。
+官方发布包使用 LX 自有签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`），同一证书签名的后续版本可覆盖升级。
 
 ## 许可
 GPL-3.0，见 LICENSE 与 THIRD_PARTY_NOTICES.md。
