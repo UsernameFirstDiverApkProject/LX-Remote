@@ -1,6 +1,12 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.3（versionCode 6），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.4（versionCode 7），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.4 更新
+- **手势引擎同步 LX 终端 4.1.5**：新增 5 组实测滑迹 `clear_app`（后台上滑清理应用，83ms）、`swipe_left`（向左滑动，200ms）、`swipe_right`（向右滑动，116ms）、`status_bar`（右下拉打开状态栏，183ms）、`info_panel`（左下拉打开信息栏，166ms）；新增系统手势推演 `gesture_back` / `gesture_back_left` / `gesture_back_right`（侧边内滑返回）、`gesture_home`（底边上滑回桌面/切后台，兼容 `gesture_background`）、`gesture_recents`（底边上滑后末段停顿约 190ms 进最近任务）。
+- **末段停顿手势执行**：`LxRemoteService.dispatchTouch(..., endHoldMs)` / `buildGesture` 支持起步驻留 + 连续滑动 + 末端静止保持再抬指；`DedicatedServer.handleGesture` 传入 `plan.endHoldMs`，Root 模式 `input swipe` 使用滑动时长 + 末段停顿总时长。
+- `CMD|GEST|<preset>` 协议不变，旧档案与旧别名全部保留；新预设需搭配 LX 终端 4.1.5；不新增任何界面按钮。
+- 版本：`versionCode 7` / `versionName 1.2.4`，签名不变，可直接覆盖 1.2.3。完整保留 1.2.3 后台保活、真实帧尺寸上报及 1.2.2 之前全部功能。
 
 ## 1.2.3 修复
 - **后台保活加固**：`RemoteKeepService` 新增 `WifiLock`（与 `WakeLock` 并行），并在 `onDestroy()` 不再停止 `DedicatedServer` 已建立的连接；切后台、锁屏或打开其他应用不会主动断开被控会话，只有界面点「停止被控」、对端断开或物理网络中断才结束。
@@ -52,7 +58,7 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 - 缓存本机地址查询结果，减少重复枚举网卡；状态栏 / 导航栏配色与页面背景统一；缺失项提示文本去除多余空格。
 
 ## 使用步骤
-1. 安装 `LX-Remote-1.2.1.apk`，打开桌面的「LX远程」。
+1. 安装 `LX-Remote-1.2.4.apk`，打开桌面的「LX远程」。
 2. 按主界面引导完成配置（有 root 会自动识别并显示 Root 模式已就绪；无 root 依次开启无障碍、通知权限、加入电池优化白名单），直到显示「状态完整 ✓」。
 3. 点击「开启被控」，屏幕会显示本机地址与 6 位一次性配对码；此时可切后台或锁屏，前台服务会保持被控在线。
 4. 在另一台设备的 LX 终端（3.6.2+ 即可连接与基础控制；AI / 协议手势预设需 4.1.1+）打开 远程 → 扫描局域网 → 选择「LX远程」设备 → 输入屏幕上的配对码；本机弹窗点击「允许」后即可开始远程查看与操控。
