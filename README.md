@@ -1,46 +1,58 @@
-# LX远程 专用端（LX Remote Dedicated Client）
+# LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，versionCode 1 / versionName 1.0.0，minSdk 24 / targetSdk 31。**桌面无图标、体积约 0.65MB、零第三方依赖**，安装后不会出现在桌面和应用列表的启动入口里，必须从「设置 → 无障碍 → 已下载的应用 → LX远程 专用端」开启。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.1.0（versionCode 2），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
 
-## 它做什么
-开启无障碍服务后，LX远程 会在局域网中通过 UDP 8555 应答发现广播（类型字段 `LXREMOTE` → LX 终端远程面板显示橙色「专用端」标签），并在 TCP 8554 等待连接。默认配对码 **2468**（保存在 `lxremote` 偏好的 `pin` 中，广播时自动发给控制端）。连接后可向 LX 终端远程面板提供：
-- **实时画面**：Android 11+ 用无障碍 `takeScreenshot` 截屏（约 900ms 一帧，缩到 480 宽 JPEG 38），用于远程查看手机屏幕；
-- **触摸**：接收归一化手势点列，用 `dispatchGesture` 执行点按 / 滑动；
-- **导航**：`BACK` / `HOME` / `RECENTS`；
-- **指令回执**：通过 `sh -c` 执行普通应用权限下的 shell 指令并回传退出码与输出（**不能提权、不能替代终端**）；
-- **设备信息**：返回型号、分辨率等。
+## 1.1 版功能
+- **桌面正常显示图标**：安装后出现在桌面与应用列表，打开即可进入被控端主界面，不会自动在后台异常运行。
+- **首次使用引导**：主界面按顺序检查并显示状态——
+  - 无障碍服务（远程点击 / 滑动 / 导航 / 画面截图，无 root 模式必需）；
+  - 通知权限（常驻保活通知与连接确认）；
+  - 电池优化白名单（防止后台被系统清理）；
+  - 后台保活（前台服务，开启被控后自动运行）。
+  每一项都带按钮，点击直接调起对应的系统设置界面；全部完成后显示「状态完整 ✓」。
+- **被控开关**：状态完整后点击「开启被控」，同一 Wi-Fi / 热点下的另一台设备打开 LX 终端 → 远程 → 扫描局域网即可发现本机并连接控制；切到后台、锁屏或划掉界面也不会掉线。
+- **Root 自动强保活**：检测到 root 时自动切换为 Root 模式（无需逐项手动配置），开启被控后自动使用 su 权限 + 前台服务 + WakeLock + 电池优化白名单 + `oom_score_adj=-1000` + 待机桶 active，并每 60 秒强化一次。
+- **一次性配对码**：每台设备开启被控后随机生成 6 位一次性配对码，只显示在本机屏幕，不随局域网发现广播发送；控制端连接时必须手动输入，连接成功后立即失效，断开后自动刷新，也可手动点「刷新配对码」。
+- **连接确认**：控制端输入正确配对码后，本机会弹窗（或通知）显示「来自 X（IP、型号）的远程连接请求，是否允许」，30 秒未操作自动拒绝；被拒绝的地址会记入黑名单（可在主界面清空）。
+- **远程能力**：
+  - 实时画面：Root 模式用 `screencap` 采集；无 root 模式在 Android 11+ 用无障碍 `takeScreenshot` 截屏（约 900ms 一帧，480 宽 JPEG）；
+  - 触摸：归一化手势点列，点按 / 滑动（Root 模式用 `input tap/swipe`，无 root 用 `dispatchGesture`）；
+  - 导航：`BACK` / `HOME` / `RECENTS`；
+  - 指令回执：Root 模式 `su -c`，无 root 模式 `sh -c` 普通应用权限执行，并回传退出码与输出；每条指令都会在设备通知栏留下记录；
+  - 设备信息：型号、屏幕分辨率、运行模式、无障碍状态。
+- **不读取界面内容**：无障碍声明 `canRetrieveWindowContent=false`、`canGetWindowContent=false`，只使用截屏、手势与导航能力。
 
-> 注意：Android 10 及以下没有无障碍截屏 API，此时仅手势、导航与指令回执可用，没有实时画面；被控设备需保持解锁亮屏。
+> 本 App 不是终端，不能当终端使用。
 
 ## 使用步骤
-1. 安装 `LX-Remote-1.0.0.apk`（不会出现桌面图标）。
-2. 打开 **设置 → 无障碍 → 已下载的应用 → LX远程 专用端**，开启服务；也可从 LX 终端远程面板扫描到「专用端」后按提示前往开启。若要打开配置页，可发 `com.qianshui.lxremote.OPEN` 的显式 Intent 或从无障碍详情页的应用信息进入。
-3. 在 LX 终端 3.6.0+ 的「远程 → 连接设备 → 扫描局域网」或「手动连接」（填被控手机 IP 与配对码 2468）。
-4. 连接后在 LX 终端内查看实时画面、点按 / 拖动操控、执行指令与查看回执。
+1. 安装 `LX-Remote-1.1.0.apk`，打开桌面的「LX远程」。
+2. 按主界面引导完成配置（有 root 会自动识别并显示 Root 模式已就绪；无 root 依次开启无障碍、通知权限、加入电池优化白名单），直到显示「状态完整 ✓」。
+3. 点击「开启被控」，屏幕会显示本机地址与 6 位一次性配对码；此时可切后台或锁屏，前台服务会保持被控在线。
+4. 在另一台设备的 LX 终端 3.6.2+ 打开 远程 → 扫描局域网 → 选择「LX远程」设备 → 输入屏幕上的配对码；本机弹窗点击「允许」后即可开始远程查看与操控。
 
-## 网络协议（与 LX 终端远程面板配套）
-- UDP 8555：收到 `DISCOVER|v1` → 应答 `DEVICE|名称|型号|端口|状态|配对码|LXREMOTE`
-- TCP 8554：`HELLO|控制端名|型号|版本|配对码` → `OK|1|...`；错误 `ERR|PIN` / `ERR|BUSY`
-- 画面帧：`FR|w|h|rot|len|ts` + JPEG 字节；握手成功后客户端发 `CMD|SNAP|`
-- 指令：`CMD|SH|<base64 指令>` → `SHOUT|<退出码>|<base64 输出>`
-- 触摸：`CMD|TOUCH|<时长ms>:<点数>:<x,y;x,y;...>`（0~1 归一化坐标）
-- 导航：`CMD|NAV|BACK|HOME|RECENTS`
-- 其他：`CMD|INFO|`、`CMD|STOP|`、`PING` → `PONG`
+## 网络协议（与 LX 终端 3.6.2+ 远程面板配套）
+- UDP 8555 发现：收到 `DISCOVER|v1` → 应答 `DEVICE|名称|型号|端口|状态|LXREMOTE`（不含配对码）
+- TCP 8554 握手：服务端发 `CHAL|2|<nonce>` → 控制端发 `HELLO2|名称|型号|版本|客户端nonce|HMAC` → 校验通过后服务端发 `WAIT|CONFIRM` 并等待本机用户确认 → 允许后发 `OK|1|...`；失败返回 `ERR|AUTH/BUSY/DENIED/BLOCKED/PROTO`
+- 认证失败限流：同一 IP 每分钟 5 次失败后锁定 10 分钟；用户拒绝的连接 IP 会加入黑名单
+- 会话数据：`A1/A2|<序号>|<HMAC>|<消息>` 封装，画面帧 `FR|w|h|rot|len|ts` + JPEG 字节并带 HMAC 校验
+- 指令：`CMD|SH|<base64>` → `SHOUT|<退出码>|<base64 输出>`；`CMD|SNAP|`、`CMD|TOUCH|<时长>:<点数>:<点列>`、`CMD|NAV|BACK/HOME/RECENTS`、`CMD|INFO|`、`CMD|STOP|`、`PING` → `PONG`
 
 ## 工程结构
-- `app/src/main/java/com/qianshui/lxremote/LxRemoteService.java`：无障碍服务（截屏 / 手势 / 导航），连接后启动服务端
-- `app/src/main/java/com/qianshui/lxremote/DedicatedServer.java`：UDP 发现 + TCP 服务端（单例）
-- `app/src/main/java/com/qianshui/lxremote/SetupActivity.java`：说明与开启无障碍入口页（无 LAUNCHER，桌面无图标）
-- `app/src/main/res/xml/lxremote_service.xml`：无障碍能力声明（`canTakeScreenshot`、`canPerformGestures`，不读取窗口内容）
+- `SetupActivity.java`：主界面（LAUNCHER），首开引导、状态检测、被控开关、一次性配对码展示
+- `RemoteKeepService.java`：前台保活服务（通知、WakeLock、Root 强保活循环）
+- `DedicatedServer.java`：UDP 发现 + TCP 被控服务端（单例）
+- `RemoteConfirm.java` / `ConfirmReceiver.java`：连接确认弹窗 / 通知
+- `LxRemoteService.java`：无障碍服务（截屏 / 手势 / 导航）
+- `app/src/main/res/xml/lxremote_service.xml`：无障碍能力声明
 
 ## 构建
 需要 JDK 17、Android SDK（compileSdk 34、build-tools 34.0.0）：
 ```bash
 ./gradlew assembleRelease
 zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
-apksigner sign --ks <你的签名>.jks --ks-key-alias lx --out LX-Remote-1.0.0.apk app-aligned.apk
+apksigner sign --ks <你的签名>.jks --ks-key-alias lx --out LX-Remote-1.1.0.apk app-aligned.apk
 ```
-官方发布包使用 LX 自有签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`），同一证书签名的后续版本可覆盖升级。
+官方发布包使用 LX 自有签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`），同一证书签名可覆盖升级。
 
 ## 许可
 GPL-3.0，见 LICENSE 与 THIRD_PARTY_NOTICES.md。
