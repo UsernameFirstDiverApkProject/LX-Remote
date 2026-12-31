@@ -1,6 +1,12 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.2（versionCode 5），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.3（versionCode 6），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.3 修复
+- **后台保活加固**：`RemoteKeepService` 新增 `WifiLock`（与 `WakeLock` 并行），并在 `onDestroy()` 不再停止 `DedicatedServer` 已建立的连接；切后台、锁屏或打开其他应用不会主动断开被控会话，只有界面点「停止被控」、对端断开或物理网络中断才结束。
+- **上报真实屏幕尺寸**：`FR` 画面帧头现在携带被控端真实宽高，供 LX 终端 4.1.4 的 AI `remote_control` 换算 0~1 归一化点击/滑动坐标。
+- **配套 LX 终端 4.1.4**：主控端新增持久远控会话 `RemoteSession` + `RemoteSessionService`，关闭远程面板/回 AI 对话/切后台连接仍在；AI 新增 `remote_control` 工具；AI 本机与远控截图均在内存直接发给模型，不保存本地。
+- 版本：`versionCode 6` / `versionName 1.2.3`，签名不变，可直接覆盖 1.2.2。完整保留 1.2.2 及之前全部功能。
 
 ## 1.2.2 修复
 - **修复被控端握手 `OK` 与画面帧的写入顺序竞态**：确认连接通过后原来先置 `connected = true` 再写 `OK|1|...`，画面帧循环可能抢先把 `A2|0|...` 发出去，主控端把帧当成握手回复而报“协议不匹配”断开、一次性配对码随之刷新。现在在 `outLock` 内先写完 `OK` 再置 `connected = true`。
