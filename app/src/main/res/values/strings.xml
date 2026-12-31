@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LX远程</string>
+    <string name="acc_label">LX远程 专用端</string>
+    <string name="acc_desc">仅用于给 LX 终端充当远程专用端：提供屏幕画面、远程点击滑动与指令回执，不读取界面内容。</string>
+</resources>
