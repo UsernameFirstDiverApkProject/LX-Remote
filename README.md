@@ -1,6 +1,11 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.1（versionCode 4），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.2（versionCode 5），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.2 修复
+- **修复被控端握手 `OK` 与画面帧的写入顺序竞态**：确认连接通过后原来先置 `connected = true` 再写 `OK|1|...`，画面帧循环可能抢先把 `A2|0|...` 发出去，主控端把帧当成握手回复而报“协议不匹配”断开、一次性配对码随之刷新。现在在 `outLock` 内先写完 `OK` 再置 `connected = true`。
+- **配套 LX 终端 4.1.3**：主控端点击“允许”后闪退的根因在主控端 `RemoteLink.sendRaw` 于 UI 线程直接写 socket 触发 `NetworkOnMainThreadException`，已在 LX 终端 4.1.3 改为后台单线程发送队列修复；建议两端一起升级。
+- 版本：`versionCode 5` / `versionName 1.2.2`，签名不变，可直接覆盖 1.2.1。完整保留 1.2.1 的配对认证、深色确认弹窗、实测滑迹手势预设、`CMD|GEST` 与触摸驻留笔画。
 
 ## 1.2 版新增（1.2.1）
 - **实测滑迹手势预设**：内置与 LX 终端 4.1.1 相同的 `GestureEngine`（4 组真实触摸档案：短视频上滑 183ms、后台划掉应用卡片 149ms、桌面翻页 149ms、通讯录慢滑 599ms，含 49/49/49/82ms 起步驻留与实测轨迹曲线）；仅供协议与 AI / 自动化按需调用，不新增任何界面按钮。
