@@ -7,6 +7,7 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 - **远程预设手势 `CMD|GEST|<preset>`**：支持 `short_video_up` / `short_video_down` / `recents`（或 `kill_app`，划掉后台卡片）/ `desktop_left` / `desktop_right` / `scroll_up` / `scroll_down`；仅接受内置预设名，不接受任意脚本或坐标。
 - **触摸执行优化**：`CMD|TOUCH` 轻扫时长按位移阈值自动校准为实测 149/183ms；支持可选第 4 段 `holdMs`（`时长:点数:点列[:holdMs]`，兼容旧 3 段格式）；Root 模式用 `input swipe` 起终点 + 实测时长；无 Root 模式在 Android 8+ 以「按压驻留 + 连续滑动」两段无障碍笔画还原起步驻留，低版本自动回退单段手势。
 - 完整保留 1.1.x 的桌面图标、首开引导、被控开关、Root 强保活、一次性配对码、连接确认、黑名单与失败限流。
+- **远程握手与确认弹窗修复（静默修复）**：`DedicatedServer.readLine` 改为按 UTF-8 整行解码，避免中文设备名在 HMAC 校验时乱码而误报配对码错误；加密帧序号与 `seq == inSeq + 1` 校验统一从 0 开始；连接确认弹窗改为自绘深色卡片 `LxConfirmDialog`（圆角描边 + 强调色按钮），不再使用系统默认 AlertDialog。已排查共享存储权限问题：LX远程 不读写共享存储，无同类存储只读缺陷。
 
 ## 1.1 版功能
 - **桌面正常显示图标**：安装后出现在桌面与应用列表，打开即可进入被控端主界面，不会自动在后台异常运行。
