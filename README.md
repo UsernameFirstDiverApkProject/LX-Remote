@@ -1,6 +1,13 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.4（versionCode 7），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.5（versionCode 8），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.5 修复：连接后没有画面 / AI 远程截图总失败 + 帧率提升
+- **根因**：无 Root 模式下 `AccessibilityService.takeScreenshot(..., getMainExecutor(), ...)` 的 `onShot` 回调在主线程执行，旧代码在回调里直接调用 `sendFrame()` 写 socket，触发 `NetworkOnMainThreadException` 又被 `catch (Throwable ignored)` 吞掉，导致从未发出一帧画面，主控端空白、AI `remote_control screenshot` 总是超时。
+- **修复**：截图回调改到独立后台线程 `lxr-shot`；`onShot` 只把 Bitmap 交给后台 `frameLoop` 统一缩放、压缩 JPEG 并发送，错误回报也不在主线程写网络；失败原因（错误码 / 系统不支持）通过 `LG` 回报主控端日志。
+- **录屏授权主通道**：点击「开启被控」时请求系统录屏授权（MediaProjection），允许后用新增的 `ScreenCapture`（VirtualDisplay + ImageReader）采集，**Android 7+ 全版本可出画面**；拒绝或录屏创建失败自动回退无障碍截图（Android 11+，约 2–3 帧/秒）或 Root `screencap`，主界面显示当前画面来源。Android 14+ 兼容 `mediaProjection|dataSync` 前台服务类型并逐级降级。
+- **帧率**：`ScreenCapture` 600 宽 JPEG 55 / 95ms 一帧（约 10 帧/秒），取代原来 900ms 一帧 + 480 宽 JPEG 38；`frameLoop` 25ms 轮询只发最新帧，连接时 `SNAP` 推首帧，画面静止时 `SNAP` 强制重发当前帧；Root screencap 完成即采下一帧。
+- 协议不变（`FR|真实宽|真实高|0|len|ts` + JPEG），触摸 / 手势 / 导航 / shell 不变，不新增界面按钮；配套 LX 终端 4.1.6。版本 `versionCode 8` / `versionName 1.2.5`，签名不变，可覆盖 1.2.4。
 
 ## 1.2.4 更新
 - **手势引擎同步 LX 终端 4.1.5**：新增 5 组实测滑迹 `clear_app`（后台上滑清理应用，83ms）、`swipe_left`（向左滑动，200ms）、`swipe_right`（向右滑动，116ms）、`status_bar`（右下拉打开状态栏，183ms）、`info_panel`（左下拉打开信息栏，166ms）；新增系统手势推演 `gesture_back` / `gesture_back_left` / `gesture_back_right`（侧边内滑返回）、`gesture_home`（底边上滑回桌面/切后台，兼容 `gesture_background`）、`gesture_recents`（底边上滑后末段停顿约 190ms 进最近任务）。
@@ -39,7 +46,7 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 - **一次性配对码**：每台设备开启被控后随机生成 6 位一次性配对码，只显示在本机屏幕，不随局域网发现广播发送；控制端连接时必须手动输入，连接成功后立即失效，断开后自动刷新，也可手动点「刷新配对码」。
 - **连接确认**：控制端输入正确配对码后，本机会弹窗（或通知）显示「来自 X（IP、型号）的远程连接请求，是否允许」，30 秒未操作自动拒绝；被拒绝的地址会记入黑名单（可在主界面清空）。
 - **远程能力**：
-  - 实时画面：Root 模式用 `screencap` 采集；无 root 模式在 Android 11+ 用无障碍 `takeScreenshot` 截屏（约 900ms 一帧，480 宽 JPEG）；
+  - 实时画面：1.2.5 起优先用系统录屏授权（MediaProjection，约 10 帧/秒、600 宽 JPEG 55）；拒绝录屏时无 root 在 Android 11+ 回退无障碍 `takeScreenshot`（约 2–3 帧/秒），Root 模式回退 `screencap`；
   - 触摸：归一化手势点列，点按 / 滑动（Root 模式用 `input tap/swipe`，无 root 用 `dispatchGesture`）；
   - 导航：`BACK` / `HOME` / `RECENTS`；
   - 指令回执：Root 模式 `su -c`，无 root 模式 `sh -c` 普通应用权限执行，并回传退出码与输出；每条指令都会在设备通知栏留下记录；
@@ -58,9 +65,9 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 - 缓存本机地址查询结果，减少重复枚举网卡；状态栏 / 导航栏配色与页面背景统一；缺失项提示文本去除多余空格。
 
 ## 使用步骤
-1. 安装 `LX-Remote-1.2.4.apk`，打开桌面的「LX远程」。
+1. 安装 `LX-Remote-1.2.5.apk`，打开桌面的「LX远程」。
 2. 按主界面引导完成配置（有 root 会自动识别并显示 Root 模式已就绪；无 root 依次开启无障碍、通知权限、加入电池优化白名单），直到显示「状态完整 ✓」。
-3. 点击「开启被控」，屏幕会显示本机地址与 6 位一次性配对码；此时可切后台或锁屏，前台服务会保持被控在线。
+3. 点击「开启被控」，在弹出的系统录屏授权框点「立即开始 / 允许」（高帧率画面必需，Android 7+ 全版本可用；拒绝会回退到无障碍截图，较慢），随后屏幕显示本机地址与 6 位一次性配对码；此时可切后台或锁屏，前台服务会保持被控在线。若界面显示的画面来源不是「录屏授权」，请关闭被控再重新开启并允许录屏。
 4. 在另一台设备的 LX 终端（3.6.2+ 即可连接与基础控制；AI / 协议手势预设需 4.1.1+）打开 远程 → 扫描局域网 → 选择「LX远程」设备 → 输入屏幕上的配对码；本机弹窗点击「允许」后即可开始远程查看与操控。
 
 ## 网络协议（与 LX 终端 3.6.2+ 远程面板配套）
@@ -76,7 +83,8 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 - `DedicatedServer.java`：UDP 发现 + TCP 被控服务端（单例），含 `CMD|GEST` 手势预设与触摸时长校准
 - `GestureEngine.java`：实测滑迹档案引擎（归一化轨迹、起步驻留、时长与速度特征）
 - `RemoteConfirm.java` / `ConfirmReceiver.java`：连接确认弹窗 / 通知
-- `LxRemoteService.java`：无障碍服务（截屏 / 手势 / 导航）
+- `ScreenCapture.java`：MediaProjection 录屏采集（VirtualDisplay + ImageReader → 600 宽 JPEG，约 10 帧/秒）
+- `LxRemoteService.java`：无障碍服务（截屏回退 / 手势 / 导航）
 - `app/src/main/res/xml/lxremote_service.xml`：无障碍能力声明
 
 ## 构建
