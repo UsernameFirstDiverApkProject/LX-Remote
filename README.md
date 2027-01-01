@@ -1,6 +1,9 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.8（versionCode 11），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.9（versionCode 12），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.9 改进：Android 11 以下全部走旧机安全触摸链
+- `isLegacyDevice()` 新增 `SDK < 30` 自动判定（Android 10 及以下直接走最好版 → 必兜底版），配合 1.2.8 的路径净化与三档降级；完整保留 1.2.7 人类滑迹 raw 执行与 1.2.6 录屏黑屏修复；配套 LX 终端 4.1.10。
 
 ## 1.2.8 修复：旧机（鸿蒙 2.0 / 安卓 9 华为、vivo iQOO 初代安卓 11）远程滑动失效
 - `LxRemoteService.dispatchTouch` 重写为三档滑动链并自动兜底：新机型「功能最全版 → 最好版 → 必兜底版」，华为/荣耀与旧 vivo/iQOO 直接「最好版 → 必兜底版」；路径统一净化（降采样、剔除 <1.2px 重复点、微位移 1.2px），每档等系统 `onCompleted` 才算成功，取消/超时自动降级，单点触摸也构造合法路径。
