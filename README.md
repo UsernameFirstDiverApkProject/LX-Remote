@@ -1,6 +1,11 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.6（versionCode 9），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.7（versionCode 10），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.7 修复：远程滑动被提前打断 / 人类滑迹原样执行
+- `LxRemoteService.dispatchTouch` 改为等待系统 `onCompleted` 才返回成功，被取消时自动回退单段完整路径手势；`DedicatedServer.handleTouch` 识别 `CMD|TOUCH` 末尾 `:-1` raw 标记时跳过 `tuneDuration` 二次改写，严格保留 AI 模仿人类滑迹时的原始时长、曲线与末段停顿（旧版主控端不带该标记时行为不变）。
+- 同步 `GestureEngine.tuneDuration` 修复：只有底边（y≥84%）起手的上滑才按“切后台/最近任务”时长校准，普通内容上滑不再被误拉长到 1449ms。
+- 保留 1.2.6 的录屏像素逐行跳过 padding、录屏授权热切换与全部手势档案；不新增界面按钮；配套 LX 终端 4.1.8。
 
 ## 1.2.6 修复：录屏通道一直黑屏 / AI 远程截图截不到
 - **根因**：`ScreenCapture` 直接把 `rowStride/pixelStride` 当实际宽创建 Bitmap 再 `copyPixelsFromBuffer`；多数机型 RGBA_8888 帧有行尾 padding 且最后一行没有，buffer 容量小于 `paddedW * capH * 4` 会抛 `RuntimeException: Buffer not large enough`，录屏通道永远产不出 JPEG，主控端空白、AI 远程截图超时。
