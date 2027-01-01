@@ -1,6 +1,12 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.5（versionCode 8），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.6（versionCode 9），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.6 修复：录屏通道一直黑屏 / AI 远程截图截不到
+- **根因**：`ScreenCapture` 直接把 `rowStride/pixelStride` 当实际宽创建 Bitmap 再 `copyPixelsFromBuffer`；多数机型 RGBA_8888 帧有行尾 padding 且最后一行没有，buffer 容量小于 `paddedW * capH * 4` 会抛 `RuntimeException: Buffer not large enough`，录屏通道永远产不出 JPEG，主控端空白、AI 远程截图超时。
+- **修复**：逐行按 `rowStride` 跳过行尾 padding，转 ARGB 后 `setPixels` 生成 `capW x capH` Bitmap 压缩 JPEG（600 宽 / JPEG 55 / 95ms 一帧）；录屏授权可在被控运行中热接入，`getMediaProjection` 在主线程调用，兼容更多 ROM 与 Android 14+ 前台服务类型要求。
+- 手势引擎同步 LX 终端 4.1.7 的方向映射纠正；保留 1.2.5 后台线程发帧、自动回退、`SNAP` 重发、`ACK` 回执与全部手势档案；不新增界面按钮。
+- 升级后请在界面点一次「关闭被控」再点「开启被控」并允许系统录屏授权；配套 LX 终端 4.1.7。
 
 ## 1.2.5 修复：连接后没有画面 / AI 远程截图总失败 + 帧率提升
 - **根因**：无 Root 模式下 `AccessibilityService.takeScreenshot(..., getMainExecutor(), ...)` 的 `onShot` 回调在主线程执行，旧代码在回调里直接调用 `sendFrame()` 写 socket，触发 `NetworkOnMainThreadException` 又被 `catch (Throwable ignored)` 吞掉，导致从未发出一帧画面，主控端空白、AI `remote_control screenshot` 总是超时。
