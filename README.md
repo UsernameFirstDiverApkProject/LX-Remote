@@ -1,6 +1,9 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.9（versionCode 12），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.10（versionCode 13），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.10 改进：连接稳固与断线自动续连（被控端）
+- 2.5 秒双向心跳回应与 30 秒读超时，新增 28 秒链路看门狗（无读无写即关旧 socket，避免半开连接占用写锁）；新增 `HELLO3`/`OK|3` 持久续连协议，配对成功后保存 `resumeKey = HMAC-SHA256(sessionKey, "LXREMOTE3-RESUMEKEY")`（不保存会话密钥），主控端断线自动用 HMAC 挑战续连、无需重输配对码，被控端可接管半开的旧连接；手动停止时尽量发 `BYE|STOPPED` 让主控端停止重连，收到 `CMD|STOP` 清掉续连凭据；通知文案更新为掉线自动续连；兼容旧版主控端。配套 LX 终端 4.1.11。
 
 ## 1.2.9 改进：Android 11 以下全部走旧机安全触摸链
 - `isLegacyDevice()` 新增 `SDK < 30` 自动判定（Android 10 及以下直接走最好版 → 必兜底版），配合 1.2.8 的路径净化与三档降级；完整保留 1.2.7 人类滑迹 raw 执行与 1.2.6 录屏黑屏修复；配套 LX 终端 4.1.10。
