@@ -7,7 +7,8 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 - **修复**：截图回调改到独立后台线程 `lxr-shot`；`onShot` 只把 Bitmap 交给后台 `frameLoop` 统一缩放、压缩 JPEG 并发送，错误回报也不在主线程写网络；失败原因（错误码 / 系统不支持）通过 `LG` 回报主控端日志。
 - **录屏授权主通道**：点击「开启被控」时请求系统录屏授权（MediaProjection），允许后用新增的 `ScreenCapture`（VirtualDisplay + ImageReader）采集，**Android 7+ 全版本可出画面**；拒绝或录屏创建失败自动回退无障碍截图（Android 11+，约 2–3 帧/秒）或 Root `screencap`，主界面显示当前画面来源。Android 14+ 兼容 `mediaProjection|dataSync` 前台服务类型并逐级降级。
 - **帧率**：`ScreenCapture` 600 宽 JPEG 55 / 95ms 一帧（约 10 帧/秒），取代原来 900ms 一帧 + 480 宽 JPEG 38；`frameLoop` 25ms 轮询只发最新帧，连接时 `SNAP` 推首帧，画面静止时 `SNAP` 强制重发当前帧；Root screencap 完成即采下一帧。
-- 协议不变（`FR|真实宽|真实高|0|len|ts` + JPEG），触摸 / 手势 / 导航 / shell 不变，不新增界面按钮；配套 LX 终端 4.1.6。版本 `versionCode 8` / `versionName 1.2.5`，签名不变，可覆盖 1.2.4。
+- 协议保持兼容（`FR|真实宽|真实高|0|len|ts` + JPEG，触摸/手势/导航可选带序号并新增 `ACK` 回执），不新增界面按钮；配套 LX 终端 4.1.6。版本 `versionCode 8` / `versionName 1.2.5`，签名不变，可覆盖 1.2.4。
+- **紧急修复远程点击/滑动/预设手势失效**：1.2.4 加入起始按压 holdMs 后，`buildGesture` 只把 `continueStroke()` 续接笔画加入 Builder、漏掉首段按住 Stroke，系统会取消“没有前序笔画的续接手势”；现已按顺序加入首段、移动续接段、末段停顿笔画，并把零长度末段改为 0.1px 微位移；连续手势被系统拒绝时回退单段手势。新增可选 `ACK` 回执，无障碍未开启/系统拒绝会如实回报主控端与 AI，不再静默失败。
 
 ## 1.2.4 更新
 - **手势引擎同步 LX 终端 4.1.5**：新增 5 组实测滑迹 `clear_app`（后台上滑清理应用，83ms）、`swipe_left`（向左滑动，200ms）、`swipe_right`（向右滑动，116ms）、`status_bar`（右下拉打开状态栏，183ms）、`info_panel`（左下拉打开信息栏，166ms）；新增系统手势推演 `gesture_back` / `gesture_back_left` / `gesture_back_right`（侧边内滑返回）、`gesture_home`（底边上滑回桌面/切后台，兼容 `gesture_background`）、`gesture_recents`（底边上滑后末段停顿约 190ms 进最近任务）。
