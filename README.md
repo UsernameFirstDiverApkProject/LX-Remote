@@ -1,6 +1,10 @@
 # LX远程 专用端（LX Remote）
 
-LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.7（versionCode 10），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.8（versionCode 11），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
+
+## 1.2.8 修复：旧机（鸿蒙 2.0 / 安卓 9 华为、vivo iQOO 初代安卓 11）远程滑动失效
+- `LxRemoteService.dispatchTouch` 重写为三档滑动链并自动兜底：新机型「功能最全版 → 最好版 → 必兜底版」，华为/荣耀与旧 vivo/iQOO 直接「最好版 → 必兜底版」；路径统一净化（降采样、剔除 <1.2px 重复点、微位移 1.2px），每档等系统 `onCompleted` 才算成功，取消/超时自动降级，单点触摸也构造合法路径。
+- 完整保留 1.2.7 的等待完成回执、raw 人类滑迹原样执行与 1.2.6 的录屏黑屏修复；不新增界面按钮；配套 LX 终端 4.1.9。
 
 ## 1.2.7 修复：远程滑动被提前打断 / 人类滑迹原样执行
 - `LxRemoteService.dispatchTouch` 改为等待系统 `onCompleted` 才返回成功，被取消时自动回退单段完整路径手势；`DedicatedServer.handleTouch` 识别 `CMD|TOUCH` 末尾 `:-1` raw 标记时跳过 `tuneDuration` 二次改写，严格保留 AI 模仿人类滑迹时的原始时长、曲线与末段停顿（旧版主控端不带该标记时行为不变）。
