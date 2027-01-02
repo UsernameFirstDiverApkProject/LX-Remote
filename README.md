@@ -3,7 +3,7 @@
 LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Terminal)）的配套远程**被控端**独立 App，包名 `com.qianshui.lxremote`，当前版本 1.2.10（versionCode 13），minSdk 24 / targetSdk 31，体积约 0.7MB，零第三方依赖，GPL-3.0 开源。
 
 ## 1.2.10 改进：连接稳固与断线自动续连（被控端）
-- 2.5 秒双向心跳回应与 30 秒读超时，新增 28 秒链路看门狗（无读无写即关旧 socket，避免半开连接占用写锁）；新增 `HELLO3`/`OK|3` 持久续连协议，配对成功后保存 `resumeKey = HMAC-SHA256(sessionKey, "LXREMOTE3-RESUMEKEY")`（不保存会话密钥），主控端断线自动用 HMAC 挑战续连、无需重输配对码，被控端可接管半开的旧连接；手动停止时尽量发 `BYE|STOPPED` 让主控端停止重连，收到 `CMD|STOP` 清掉续连凭据；通知文案更新为掉线自动续连；兼容旧版主控端。配套 LX 终端 4.1.11。
+- 2.5 秒双向心跳回应与 30 秒读超时，新增 28 秒链路看门狗（无读无写即关旧 socket，避免半开连接占用写锁）；新增 `HELLO3`/`OK|3` 持久续连协议，配对成功后保存 `resumeKey = HMAC-SHA256(sessionKey, "LXREMOTE3-RESUMEKEY")`（不保存会话密钥），主控端断线自动用 HMAC 挑战续连、无需重输配对码，被控端可接管半开的旧连接；手动停止时尽量发 `BYE|STOPPED` 让主控端停止重连，收到 `CMD|STOP` 清掉续连凭据；通知文案更新为掉线自动续连；兼容旧版主控端。配套 LX 终端 4.1.11 及以上（当前公开最新为 LX 终端 4.2.1）。
 
 ## 1.2.9 改进：Android 11 以下全部走旧机安全触摸链
 - `isLegacyDevice()` 新增 `SDK < 30` 自动判定（Android 10 及以下直接走最好版 → 必兜底版），配合 1.2.8 的路径净化与三档降级；完整保留 1.2.7 人类滑迹 raw 执行与 1.2.6 录屏黑屏修复；配套 LX 终端 4.1.10。
@@ -87,7 +87,7 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 - 缓存本机地址查询结果，减少重复枚举网卡；状态栏 / 导航栏配色与页面背景统一；缺失项提示文本去除多余空格。
 
 ## 使用步骤
-1. 安装 `LX-Remote-1.2.5.apk`，打开桌面的「LX远程」。
+1. 安装 `LX-Remote-1.2.10.apk`，打开桌面的「LX远程」。
 2. 按主界面引导完成配置（有 root 会自动识别并显示 Root 模式已就绪；无 root 依次开启无障碍、通知权限、加入电池优化白名单），直到显示「状态完整 ✓」。
 3. 点击「开启被控」，在弹出的系统录屏授权框点「立即开始 / 允许」（高帧率画面必需，Android 7+ 全版本可用；拒绝会回退到无障碍截图，较慢），随后屏幕显示本机地址与 6 位一次性配对码；此时可切后台或锁屏，前台服务会保持被控在线。若界面显示的画面来源不是「录屏授权」，请关闭被控再重新开启并允许录屏。
 4. 在另一台设备的 LX 终端（3.6.2+ 即可连接与基础控制；AI / 协议手势预设需 4.1.1+）打开 远程 → 扫描局域网 → 选择「LX远程」设备 → 输入屏幕上的配对码；本机弹窗点击「允许」后即可开始远程查看与操控。
@@ -114,7 +114,7 @@ LX 终端（[LX-Terminal](https://github.com/UsernameFirstDiverApkProject/LX-Ter
 ```bash
 ./gradlew assembleRelease
 zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app-aligned.apk
-apksigner sign --ks <你的签名>.jks --ks-key-alias lx --out LX-Remote-1.2.1.apk app-aligned.apk
+apksigner sign --ks <你的签名>.jks --ks-key-alias lx --out LX-Remote-1.2.10.apk app-aligned.apk
 ```
 官方发布包使用 LX 自有签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`），同一证书签名可覆盖升级。
 

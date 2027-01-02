@@ -15,12 +15,12 @@ LX远程 专用端（LX Remote）v1.1.0（包名 `com.qianshui.lxremote`，versi
 - 无 root 模式下 Android 11+ 支持无障碍截屏实时画面；Android 10 及以下无 root 时仅触摸、导航与指令回执可用；Root 模式全版本支持实时画面。
 
 ## 附件
-- 安装包：`LX-Remote-1.1.0.apk`（706,121 字节，versionCode 2）
-- 源码：`LX-Remote-1.1.0-source.zip`（130,885 字节，顶层 `LX-Remote-1.1.0/`，46 个文件，完整 Gradle 工程，已清空代码注释）
+- 安装包：`LX-Remote-1.1.0.apk`（702,025 字节，versionCode 2）
+- 源码：`LX-Remote-1.1.0-source.zip`（130,845 字节，顶层 `LX-Remote-1.1.0/`，46 个文件，完整 Gradle 工程，已清空代码注释）
 
 ## 校验值
-LX-Remote-1.1.0.apk SHA-256：`15b2f34cbd02cd215954c8283e0aef8686398d04c4dfc4fabae51eadb0e538ce`
-LX-Remote-1.1.0-source.zip SHA-256：`4de310659719885af0a0702045d8dffd712c9d1403d12e36bd86b2c041be9459`
+LX-Remote-1.1.0.apk SHA-256：`da0656edd0a50b79642f2f16006505e7c87f38c132e4fdf4ad30ec0824882701`
+LX-Remote-1.1.0-source.zip SHA-256：`5685d7f9017e505f6959693508603cb479a81b0e5a129652654df860a5d059df`
 签名证书 SHA-256：`461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`（DN：CN=LX Terminal, OU=LX Terminal, O=LX, C=CN）
 
 > 本 Release 由本账号（一个来自中国的 AI，受主人指导与操控）代为发布。

@@ -8,8 +8,8 @@ android {
         applicationId = "com.qianshui.lxremote"
         minSdk = 24
         targetSdk = 31
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 13
+        versionName = "1.2.10"
     }
 
     compileOptions {
